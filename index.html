@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>廠商大廳直入測試</title>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; background-color: #000; font-family: -apple-system, sans-serif; overflow: hidden; color: white; -webkit-tap-highlight-color: transparent; }
+        .view-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; }
+        .hidden { display: none !important; }
+
+        /* 大廳樣式 */
+        #vendor-lobby { background: #1a0b0b; z-index: 20; }
+        .header { padding: 15px; background: linear-gradient(to bottom, #4a0e0e, #2a0505); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .scroll-area { flex: 1; overflow-y: auto; padding: 10px; }
+        .table-card { background: #331111; margin-bottom: 12px; padding: 15px; border-radius: 12px; border: 1px solid #522; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.2s; }
+        .table-card:active { background: #501b1b; transform: scale(0.98); }
+        .live-badge { display: inline-block; width: 8px; height: 8px; background: #00ff00; border-radius: 50%; margin-right: 6px; box-shadow: 0 0 5px #00ff00; }
+        .blinking { animation: blink 1s infinite; }
+        @keyframes blink { 0% {opacity:1;} 50% {opacity:0.3;} 100% {opacity:1;} }
+
+        /* 遊戲房間樣式 */
+        #game-room { background: #000; z-index: 10; }
+        #video-stage { width: 100%; position: relative; background: #000; height: 56.25vw; max-height: 60vh; }
+        video { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .game-ui { flex: 1; background: #0e4d2a; padding: 20px; text-align: center; border-top: 2px solid #daa520; }
+        .btn-bet { width: 60px; height: 60px; border-radius: 50%; border: 4px dashed rgba(255,255,255,0.3); display: inline-flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px; margin: 0 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    </style>
+</head>
+<body>
+
+    <div id="vendor-lobby" class="view-container">
+        <div class="header"><span>🍎 蘋果視訊</span><span style="font-size:12px; color:#ddd;">餘額: 99,999</span></div>
+        <div class="scroll-area">
+            <div class="table-card"><div><span class="live-badge"></span>百家樂 A01</div><div style="color:#aaa; font-size:12px;">路單: P B B P</div></div>
+            
+            <div class="table-card" onclick="enterGame('DC99')">
+                <div style="display:flex; align-items:center;">
+                    <span class="live-badge blinking" style="background:red; box-shadow:0 0 5px red;"></span>
+                    <div style="margin-left:5px;"><strong style="font-size:18px;">極速百家 DC99</strong><div style="font-size:12px; color:#eeba30;">🔥 熱門長龍</div></div>
+                </div>
+                <div style="text-align:right;"><div style="font-size:20px;">➔</div></div>
+            </div>
+
+            <div class="table-card"><div><span class="live-badge"></span>龍虎鬥 D05</div><div style="color:#aaa; font-size:12px;">路單: D D T D</div></div>
+            <div style="margin-top:20px; text-align:center; color:#666; font-size:12px;">測試提示：請確認手機已開啟靜音模式(橘色)</div>
+        </div>
+    </div>
+
+    <div id="game-room" class="view-container hidden">
+        <div id="video-stage">
+            <video id="main-video" playsinline webkit-playsinline>
+                <source src="./video.mp4" type="video/mp4">
+            </video>
+            <div style="position:absolute; top:10px; left:10px; background:rgba(0,0,0,0.6); padding:4px 8px; border-radius:4px; font-size:12px;">桌號: <span id="table-id-display">--</span></div>
+        </div>
+        <div class="game-ui">
+            <p style="color:#ffd700; margin-bottom:20px;">請下注 (測試成功: 有聲音)</p>
+            <div style="display:flex; justify-content:center;">
+                <div class="btn-bet" style="background:#2980b9;">閑</div><div class="btn-bet" style="background:#27ae60;">和</div><div class="btn-bet" style="background:#c0392b;">莊</div>
+            </div>
+            <button onclick="backToLobby()" style="margin-top:30px; padding:10px 20px; background:#444; color:#fff; border:none; border-radius:5px;">返回大廳</button>
+        </div>
+    </div>
+
+    <script>
+        const lobbyView = document.getElementById('vendor-lobby');
+        const roomView = document.getElementById('game-room');
+        const video = document.getElementById('main-video');
+        const tableDisplay = document.getElementById('table-id-display');
+
+        function enterGame(tableName) {
+            tableDisplay.innerText = tableName;
+            // 關鍵：利用點擊事件播放
+            video.muted = false; 
+            video.play().catch((err) => { console.error("播放失敗:", err); alert("播放失敗，請檢查"); });
+            lobbyView.classList.add('hidden');
+            roomView.classList.remove('hidden');
+        }
+
+        function backToLobby() {
+            video.pause();
+            roomView.classList.add('hidden');
+            lobbyView.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
